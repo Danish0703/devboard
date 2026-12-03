@@ -1,38 +1,55 @@
-name : CI
-on:  
+name: CI
+
+on:
   push:
-    branches:  [master]
+    branches: [master]
+
 jobs:
   code-lint:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend
+        working-directory: ./frontend
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-      - name: Install modules
+      - name: Clone the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install Dependencies
         run: npm install --legacy-peer-deps
-      - name: Run ESLint
-        run: npm run lint
-  eslint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v1
-      - uses: stefanoeb/eslint-action@1.0.2
+        working-directory: ./frontend
+
+      - name: Run ESLint and Prettier
+        uses: wearerequired/lint-action@v3
+        with:
+          eslint: true
+          eslint_dir: frontend
+          eslint_extensions: js,jsx,ts,tsx
+
+          prettier: true
+          prettier_dir: frontend
+          prettier_extensions: js,jsx,ts,tsx,json,css,html
+
+          auto_fix: false
+
   build-and-push:
-    needs: code-lint
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v4
+      - name: Clone the code
+        uses: actions/checkout@v4
+
+      - name: Docker Setup [login]
+        uses: docker/login-action@v3
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Build and push image
-        uses: docker/build-push-action@v7
+
+      - name: Docker Build and Push
+        uses: docker/build-push-action@v6
         with:
           context: ./frontend
           push: true
