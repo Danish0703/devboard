@@ -5,13 +5,16 @@ on:
 jobs:
   code-lint:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
       - name: Install modules
-        run: yarn
+        run: npm install --legacy-peer-deps
       - name: Run ESLint
-        run: eslint .
+        run: npm run lint
   eslint:
     runs-on: ubuntu-latest
     steps:
