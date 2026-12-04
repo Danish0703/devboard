@@ -3,11 +3,7 @@
 name: cd
 
 on:
-  workflow_run:
-    workflow: ["CI"]
-    types: [completed]
-    branches:
-      - "master"
+  workflow_call: 
 
 jobs:
   deploy:
